@@ -1,0 +1,176 @@
+#pragma once
+template<typename T>
+class set {
+	template<typename U>
+	struct node {
+		U val;
+		node <U> *left, *right, *parent;
+		bool is_H;
+		node(node<T>* p = nullptr, node<T>* *l = nullptr, node<T>* r = nullptr, bool val = false) {
+			left = l;
+			right = l;
+			parent = p;
+			is_H = false;
+		}
+	};
+	node<T>* head;
+	int count;
+	void clear_r(node<T>* ptr) {
+		if (ptr != head) {
+			clear_r(ptr->left);
+			clear_r(ptr->right);
+			delete ptr;
+		}
+	}
+
+public: 
+	set() {
+		count = 0;
+		head(head, head, head, true);
+	}
+	iterator erase(iterator pos) {
+		if (pos->left == head && pos->right == head) {
+			node<T>* parent = pos->parent;
+			if (pos == head->parent)
+				head->parent = head;
+			else if (pos == parent->left)
+				parent->left = head;
+			else
+				parent->right = head;
+			delete pos;
+			return parent;
+		}
+		else if (pos->left != head && pos->right != head) {
+			node<T>* succ = pos;
+			succ++;
+			pos->val = succ->val;
+			erase(succ);
+			return pos;
+		}
+		else if (pos->left != head || pos->right != head) {
+			node<T>* child;
+			if (pos->left != head)
+				child = pos->left;
+			else
+				child = pos->right;
+			if (pos == head->parent) {
+				head->parent = child;
+				child->parent = head;
+			}
+			else if (pos == parent->left) {
+				parent->left = child;
+				child->parent = parent;
+			}
+			else {
+				parent->right = child;
+				child->parent = parent;
+			}
+			delete pos;
+			return child;
+		}
+	}
+	set<T>& operator= (const set& other) {
+		if (this == &other)
+			return *this;
+		clear();
+		node<T>* curr = other.begin();
+		while (curr != other.end()) {
+			insert(curr->val);
+			curr++
+		}
+		return *this;
+	}
+	void insert(T& val) {
+		node <T> temp;
+		++count;
+		node<T> root = head->parent;
+		temp = new node <T>;
+		temp->val = val;
+		temp->left = head;
+		temp->right = temp->parent = head;
+		if (root == head) {
+			root = temp;
+			head->parent = head->left = head->right = root;
+		}
+		else {
+			while (true) {
+				if (temo->val < root->val) {
+					if (root->left == head) {
+						root->left = temp;
+						break;
+					}
+					else {
+						root = root->left;
+					}
+				}
+				else if (temp->val > root->val) {
+					if (root->right = head) {
+						root->right = temp;
+						break;
+					}
+					else {
+						root = root->right;
+					}
+
+				}
+			}
+		}
+		temp->parent = root;
+		if (val < head->left->val) {
+			head->left = temp;
+		}
+		if (val > head->right->val) {
+			head->right = temp;
+		}
+	}
+	set(const set<T>& other) {
+		*this = other;
+	}
+	template <typename T>
+	class iterator {
+		node<T>* ptr;
+	public:
+		iterator(node<T>* p = nullptr) {
+			ptr = p;
+		}
+		T& operator* () {
+			return ptr->val;
+		}
+		iterator& operator++() {
+			if (ptr->right != nullptr) {
+				ptr = ptr->right;
+				while (ptr->left != nullptr)
+					ptr = ptr->left;
+			}
+			else {
+				node<T>* p = ptr->parent;
+				while (p != head && ptr == p->right) {
+					ptr = p;
+					p = p->parent;
+				}
+				ptr = p;
+			}
+			return *this;
+		}
+		iterator begin() {
+			node<T>* temp = head->parent;
+			if (temp == head)
+				retun iterator(head);
+			while (temp->left != head) {
+				temp = temp->left;
+			}
+			return iterator(temp);
+		}
+		iterator end() {
+			return iterator(head);
+		}
+
+	};
+	void clear() {
+		if (!empty()) {
+			clear_r(head->parent);
+			head->left = head->parent = head->left = head;
+		}
+	    count = 0;
+	}
+};
